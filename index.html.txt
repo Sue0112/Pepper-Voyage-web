@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pepper Voyage - China Travel Help</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    body {
+      background: #f7f9fc;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* 导航栏 */
+    nav {
+      background: #ffffff;
+      padding: 16px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #2563eb;
+    }
+
+    .nav-links .auth-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #eef4ff;
+      color: #2563eb;
+      transition: 0.2s;
+      font-weight: 500;
+    }
+
+    .nav-links .auth-btn:hover {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* 登录/注册弹窗 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      display: none;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      color: #2563eb;
+      font-size: 20px;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #666;
+    }
+
+    .role-select {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .role-select button {
+      flex: 1;
+      padding: 8px 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .role-select button.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* 角色面板 */
+    .role-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .role-tabs button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .role-tabs .active {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* 模块卡片 */
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      margin-bottom: 12px;
+      color: #2563eb;
+      font-size: 18px;
+    }
+
+    /* 输入框 & 按钮 */
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      outline-color: #2563eb;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      margin-top: 8px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    /* 隐藏模块 */
+    .section {
+      display: none;
+    }
+
+    .section.show {
+      display: block;
+    }
+
+    /* 攻略列表样式 */
+    .guide-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .guide-card {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid #2563eb;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .guide-card h4 {
+      color: #2563eb;
+      margin-bottom: 8px;
+    }
+
+    .guide-card .meta {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    /* 评分样式 */
+    .star-rating {
+      display: flex;
+      gap: 4px;
+      margin: 10px 0;
+    }
+
+    .star {
+      font-size: 20px;
+      color: #d1d5db;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .star.active {
+      color: #f59e0b;
+    }
+
+    .rating-display {
+      color: #f59e0b;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    /* 问答列表 */
+    .question-item, .answer-item {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .question-item p, .answer-item p {
+      margin-bottom: 8px;
+    }
+
+    .question-item .author, .answer-item .author {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* AI 助手悬浮 */
+    .ai-chat {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 320px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      z-index: 90;
+    }
+
+    .ai-header {
+      background: #2563eb;
+      color: white;
+      padding: 12px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-ai {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .ai-body {
+      padding: 12px;
+      height: 280px;
+      overflow-y: auto;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-message {
+      max-width: 80%;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .ai-message.bot {
+      background: #eef4ff;
+      align-self: flex-start;
+    }
+
+    .ai-message.user {
+      background: #2563eb;
+      color: white;
+      align-self: flex-end;
+    }
+
+    .ai-input {
+      display: flex;
+      padding: 8px;
+      gap: 6px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .ai-input input {
+      margin: 0;
+      flex: 1;
+    }
+
+    .ai-input button {
+      padding: 8px 12px;
+      margin: 0;
+    }
+
+    /* 详情弹窗 */
+    .detail-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      display: none;
+    }
+
+    .detail-modal.show {
+      display: flex;
+    }
+
+    .detail-content {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .detail-content h3 {
+      color: #2563eb;
+      margin-bottom: 16px;
+    }
+
+    .detail-content .content {
+      margin: 16px 0;
+      line-height: 1.8;
+    }
+
+    .detail-content .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 768px) {
+      .nav-links a:not(.auth-btn) {
+        display: none;
+      }
+
+      .guide-list {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-chat {
+        width: 90%;
+        bottom: 10px;
+        right: 5%;
+      }
+
+      .role-tabs {
+        justify-content: center;
+      }
+    }
+
+    /* 提示信息 */
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .alert-info {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+  </style>
+</head&gt;
+
+&lt;body&gt;
+  <!-- 导航栏 -->
+  <nav>
+    <a href="#" class="logo">Pepper Voyage</a>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Guides</a>
+      <a href="#">Help</a>
+      <button class="auth-btn" id="loginBtn">Login</button>
+      <button class="auth-btn" id="registerBtn">Register</button>
+    </div>
+  </nav><!-- 登录弹窗 -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="close-modal" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <div class="role-select">
+        <button class="role-btn active" data-role="tourist">Tourist</button>
+        <button class="role-btn" data-role="volunteer">Volunteer</button>
+      </div>
+      <input type="email" placeholder="Email" id="loginEmail">
+      <input type="password" placeholder="Password" id="loginPassword">
+      <button class="btn" onclick="login()">Login</button>
+      <p style="margin-top: 12px; font-size: 14px;">Don't have an account? <span onclick="switchModal('loginModal', 'registerModal')" style="color: #2563eb; cursor: pointer;">Register&lt;/span&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  <!-- 注册弹窗 -->
+  <div class="modal" id="registerModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Register</h2>
+        <button class="close-modal" onclick="closeModal('registerModal')">&times;</button>
+      </div>
+      <div class="role-select">
+        <button class="role-btn active" data-role="tourist">Tourist</button>
+        <button class="role-btn" data-role="volunteer">Volunteer</button>
+      </div>
+      <input type="text" placeholder="Full Name" id="registerName">
+      <input type="email" placeholder="Email" id="registerEmail">
+      <input type="password" placeholder="Password" id="registerPassword">
+      <button class="btn" onclick="register()">Register</button>
+      <p style="margin-top: 12px; font-size: 14px;">Already have an account? <span onclick="switchModal('registerModal', 'loginModal')" style="color: #2563eb; cursor: pointer;">Login</span></p>
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  <!-- 攻略详情弹窗 -->
+  <div class="detail-modal" id="guideDetailModal">
+    <div class="detail-content">
+      <div class="modal-header">
+        <h3 id="detailTitle">Guide Title</h3>
+        <button class="close-modal" onclick="closeModal('guideDetailModal')">&times;</button>
+      </div>
+      <div class="meta" id="detailMeta">Posted by Volunteer • Beijing • 2026-04-25</div>
+      <div class="content" id="detailContent">Guide content here...</div>
+      <div class="rating-display" id="detailRating">Average Rating: 4.5/5</div>
+      <div class="star-rating" id="detailStarRating">
+        <span class="star" onclick="setRating(1)">⭐</span>
+        <span class="star" onclick="setRating(2)">⭐</span>
+        <span class="star" onclick="setRating(3)">⭐</span>
+        <span class="star" onclick="setRating(4)">⭐</span>
+        <span class="star" onclick="setRating(5)">⭐</span>
+      </div>
+      <button class="btn" onclick="submitGuideRating()">Submit Rating</button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  <!-- 主内容 -->
+  <div class="container">
+    <div class="alert alert-info" id="authAlert" style="display: none;">
+      Please login first to use all features!
+    </div>
+
+    <div class="role-tabs" id="roleTabs" style="display: none;">
+      <button id="touristBtn" class="active">Tourist</button>
+      <button id="volunteerBtn"&gt;Volunteer&lt;/button&gt;
+    &lt;/div&gt;
+
+    <!-- 游客模块 -->
+    <div id="touristSection" class="section">
+      <div class="card">
+        <h3>Ask a Travel Question</h3>
+        <textarea placeholder="Type your question about traveling in China (e.g., How to get from Beijing Airport to city center?)" id="touristQuestion"></textarea>
+        <button class="btn" onclick="submitQuestion()">Submit Question</button>
+      </div>
+
+      <div class="card">
+        <h3>My Questions & Answers</h3>
+        <div id="touristQuestions">
+          <div class="question-item">
+            <p>Q: How to use Alipay in China?</p>
+            <div class="answer-item">
+              <p>A: You can register Alipay with your passport, then bind a foreign credit card. Most stores accept Alipay, just scan the QR code to pay!</p>
+              <div class="author">Answered by: Volunteer Li</div>
+              <div class="rating-display">Your Rating: 4/5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Travel Guides</h3>
+        <input type="text" placeholder="Search guides (e.g., Beijing, Shanghai)" id="guideSearch" oninput="searchGuides()">
+        <div class="guide-list" id="guideList">
+          <div class="guide-card" onclick="showGuideDetail('Beijing 4-day Essential Guide', 'Posted by Volunteer Wang • Beijing • 2026-04-20', 'This guide includes the best attractions in Beijing: Forbidden City, Great Wall, Temple of Heaven. You can take the subway to get around easily. Book tickets for Forbidden City 3 days in advance online.')">
+            <h4>Beijing 4-day Essential Guide</h4>
+            <p>A complete guide to Beijing's top attractions and food</p>
+            <div class="meta">Beijing • 4.8/5</div>
+          </div>
+          <div class="guide-card" onclick="showGuideDetail('Shanghai Metro & Food Guide', 'Posted by Volunteer Zhang • Shanghai • 2026-04-18', 'Shanghai Metro is the most convenient way to travel. Line 2 covers most scenic spots. Don\'t miss the local food: xiaolongbao, shengjianbao, and Shanghai noodles.')">
+            <h4>Shanghai Metro & Food Guide</h4>
+            <p>Navigate Shanghai easily and taste local delicacies</p>
+            <div class="meta">Shanghai • 4.6/5</div>
+          </div>
+          <div class="guide-card" onclick="showGuideDetail('Xi\'an Terracotta Army Travel Tips', 'Posted by Volunteer Chen • Xi\'an • 2026-04-15', 'The Terracotta Army is located 30km from Xi\'an city center. Take bus 306 or a taxi. Hire a guide to learn more about the history. Visit in the morning to avoid crowds.')">
+            <h4>Xi'an Terracotta Army Travel Tips</h4>
+            <p>Practical tips for visiting the Terracotta Army</p>
+            <div class="meta">Xi'an • 4.9/5</div>
+          </div>
+        </div>
+      </div>
+    </div&gt;
+
+    <!-- 志愿者模块 -->
+    <div id="volunteerSection" class="section">
+      <div class="card">
+        <h3>Answer Tourist Questions</h3>
+        <div id="volunteerQuestions">
+          <div class="question-item">
+            <p>Q: How to get from Guangzhou Airport to Zhujiang New Town?</p>
+            <div class="author">Asked by: Tourist Mike</div>
+            <textarea placeholder="Write your answer..." id="volunteerAnswer"></textarea>
+            <button class="btn" onclick="submitAnswer()">Submit Answer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Upload Travel Guide</h3>
+        <input type="text" placeholder="Guide Title (e.g., Chengdu Panda Base Guide)" id="guideTitle">
+        <input type="text" placeholder="Location (e.g., Chengdu)" id="guideLocation">
+        <textarea placeholder="Guide Content (detailed tips, attractions, transportation, food)" id="guideContent"></textarea>
+        <button class="btn" onclick="uploadGuide()">Publish Guide</button>
+        <button class="btn btn-secondary" onclick="checkGuideContent()" style="margin-left: 10px;">AI Check Content</button>
+      </div>
+
+      <div class="card">
+        <h3>Manage My Guides</h3>
+        <div id="myGuides">
+          <div class="guide-card">
+            <h4>Beijing 4-day Essential Guide</h4>
+            <p>A complete guide to Beijing's top attractions and food</p>
+            <div class="meta">Beijing • 4.8/5 • 2026-04-20</div>
+            <div class="actions">
+              <button class="btn btn-secondary" onclick="editGuide()">Edit</button>
+              <button class="btn btn-secondary" onclick="deleteGuide()">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div&gt;
+
+  <!-- AI 助手 -->
+  <div class="ai-chat">
+    <div class="ai-header">
+      <span>Pepper AI Assistant</span>
+      <button class="close-ai" onclick="toggleAIChat()">&times;</button>
+    </div>
+    <div class="ai-body" id="aiMessages">
+      <div class="ai-message bot">Hello! I'm Pepper AI. I can help you with travel questions, translate Chinese, and check your guide content. Ask me anything!</div>
+    </div>
+    <div class="ai-input">
+      <input id="aiInput" placeholder="Ask me anything..." />
+      <button class="btn" onclick="sendAI()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量
+    let currentRole = 'tourist';
+    let currentGuideId = '';
+    let selectedRating = 0;
+
+    // 登录/注册弹窗控制
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      document.getElementById('loginModal').classList.add('show');
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', () => {
+      document.getElementById('registerModal').classList.add('show');
+    });
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('show');
+    }
+
+    function switchModal(closeId, openId) {
+      closeModal(closeId);
+      document.getElementById(openId).classList.add('show');
+    }
+
+    // 角色选择
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const parent = btn.parentElement;
+        parent.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRole = btn.getAttribute('data-role');
+      });
+    });
+
+    // 登录功能（模拟）
+    function login() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) {
+        alert('Please enter email and password!');
+        return;
+      }
+      // 模拟登录成功
+      closeModal('loginModal');
+      document.getElementById('authAlert').style.display = 'none';
+      document.getElementById('roleTabs').style.display = 'flex';
+      // 切换到对应角色面板
+      if (currentRole === 'tourist') {
+        showTouristSection();
+      } else {
+        showVolunteerSection();
+      }
+      // 更新导航栏
+      document.getElementById('loginBtn').style.display = 'none';
+      document.getElementById('registerBtn').style.display = 'none';
+      const logoutBtn = document.createElement('button');
+      logoutBtn.className = 'auth-btn';
+      logoutBtn.textContent = 'Logout';
+      logoutBtn.onclick = logout;
+      document.querySelector('.nav-links').appendChild(logoutBtn);
+    }
+
+    // 注册功能（模拟）
+    function register() {
+      const name = document.getElementById('registerName').value;
+      const email = document.getElementById('registerEmail').value;
+      const password = document.getElementById('registerPassword').value;
+      if (!name || !email || !password) {
+        alert('Please fill in all fields!');
+        return;
+      }
+      // 模拟注册成功
+      alert('Registration successful! Please login.');
+      switchModal('registerModal', 'loginModal');
+    }
+
+    // 退出登录
+    function logout() {
+      location.reload();
+    }
+
+    // 角色面板切换
+    function showTouristSection() {
+      document.getElementById('touristSection').classList.add('show');
+      document.getElementById('volunteerSection').classList.remove('show');
+      document.getElementById('touristBtn').classList.add('active');
+      document.getElementById('volunteerBtn').classList.remove('active');
+    }
+
+    function showVolunteerSection() {
+      document.getElementById('volunteerSection').classList.add('show');
+      document.getElementById('touristSection').classList.remove('show');
+      document.getElementById('volunteerBtn').classList.add('active');
+      document.getElementById('touristBtn').classList.remove('active');
+    }
+
+    document.getElementById('touristBtn').addEventListener('click', showTouristSection);
+    document.getElementById('volunteerBtn').addEventListener('click', showVolunteerSection);
+
+    // 游客提交问题
+    function submitQuestion() {
+      const question = document.getElementById('touristQuestion').value;
+      if (!question) {
+        alert('Please enter your question!');
+        return;
+      }
+      const questionItem = document.createElement('div');
+      questionItem.className = 'question-item';
+      questionItem.innerHTML = `
+        Q: ${question}Waiting for volunteer's answer...
+      `;
+      document.getElementById('touristQuestions').prepend(questionItem);
+      document.getElementById('touristQuestion').value = '';
+      alert('Question submitted successfully! A volunteer will answer you soon.');
+    }
+
+    // 志愿者提交回答
+    function submitAnswer() {
+      const answer = document.getElementById('volunteerAnswer').value;
+      if (!answer) {
+        alert('Please enter your answer!');
+        return;
+      }
+      const answerItem = document.createElement('div');
+      answerItem.className = 'answer-item';
+      answerItem.innerHTML = `
+        A: ${answer}Answered by: You
+      `;
+      document.querySelector('.question-item').appendChild(answerItem);
+      document.getElementById('volunteerAnswer').value = '';
+      alert('Answer submitted successfully!');
+    }
+
+    // 上传攻略
+    function uploadGuide() {
+      const title = document.getElementById('guideTitle').value;
+      const location = document.getElementById('guideLocation').value;
+      const content = document.getElementById('guideContent').value;
+      if (!title || !location || !content) {
+        alert('Please fill in all fields!');
+        return;
+      }
+      const guideCard = document.createElement('div');
+      guideCard.className = 'guide-card';
+      guideCard.innerHTML = `
+        ${title}${content.substring(0, 50)}...${location} • 0/5 • ${new Date().toLocaleDateString()}
+      `;
+      document.getElementById('myGuides').prepend(guideCard);
+      // 同步添加到游客攻略列表
+      const touristGuideCard = document.createElement('div');
+      touristGuideCard.className = 'guide-card';
+      touristGuideCard.onclick = () => showGuideDetail(title, `Posted by You • ${location} • ${new Date().toLocaleDateString()}`, content);
+      touristGuideCard.innerHTML = `
+       ${title}${content.substring(0, 50)}...${location} • 0/5
+      `;
+      document.getElementById('guideList').prepend(touristGuideCard);
+      // 重置表单
+      document.getElementById('guideTitle').value = '';
+      document.getElementById('guideLocation').value = '';
+      document.getElementById('guideContent').value = '';
+      alert('Guide published successfully!');
+    }
+
+    // 编辑攻略（模拟）
+    function editGuide() {
+      alert('Editing guide... (In real version, you can edit the content and save)');
+    }
+
+    // 删除攻略（模拟）
+    function deleteGuide() {
+      if (confirm('Are you sure you want to delete this guide?')) {
+        document.querySelector('#myGuides .guide-card').remove();
+        alert('Guide deleted successfully!');
+      }
+    }
+
+    // 攻略详情
+    function showGuideDetail(title, meta, content) {
+      document.getElementById('detailTitle').textContent = title;
+      document.getElementById('detailMeta').textContent = meta;
+      document.getElementById('detailContent').textContent = content;
+      document.getElementById('guideDetailModal').classList.add('show');
+      // 重置评分
+      selectedRating = 0;
+      document.querySelectorAll('#detailStarRating .star').forEach(star => {
+        star.classList.remove('active');
+      });
+    }
+
+    // 评分功能
+    function setRating(rating) {
+      selectedRating = rating;
+      document.querySelectorAll('#detailStarRating .star').forEach((star, index) => {
+        if (index < rating) {
+          star.classList.add('active');
+        } else {
+          star.classList.remove('active');
+        }
+      });
+    }
+
+    function submitGuideRating() {
+      if (selectedRating === 0) {
+        alert('Please select a rating!');
+        return;
+      }
+      alert(`Thank you for your rating: ${selectedRating}/5!`);
+      closeModal('guideDetailModal');
+    }
+
+    // 搜索攻略
+    function searchGuides() {
+      const search = document.getElementById('guideSearch').value.toLowerCase();
+      const guides = document.querySelectorAll('#guideList .guide-card');
+      guides.forEach(guide => {
+        const text = guide.textContent.toLowerCase();
+        guide.style.display = text.includes(search) ? 'block' : 'none';
+      });
+    }
+
+    // AI 助手
+    function toggleAIChat() {
+      const aiChat = document.querySelector('.ai-chat');
+      aiChat.style.display = aiChat.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // 发送AI消息（模拟，可对接真实API）
+    function sendAI() {
+      const input = document.getElementById('aiInput');
+      const msgContainer = document.getElementById('aiMessages');
+      const userMsg = input.value.trim();
+      if (!userMsg) return;
+
+      // 添加用户消息
+      const userMsgElement = document.createElement('div');
+      userMsgElement.className = 'ai-message user';
+      userMsgElement.textContent = userMsg;
+      msgContainer.appendChild(userMsgElement);
+
+      // 模拟AI回复（真实版本可替换为API请求）
+      let aiReply = '';
+      if (userMsg.includes('how to') || userMsg.includes('what') || userMsg.includes('where')) {
+        // 旅行问题
+        aiReply = "I'm here to help! For travel-related questions, you can also ask our volunteers for more detailed answers. For example, if you're asking about transportation, most cities in China have convenient subway and bus systems.";
+      } else if (userMsg.includes('check') || userMsg.includes('edit') || userMsg.includes('content')) {
+        // 内容检查
+        aiReply = "Your guide content looks good! Please make sure the information is accurate (e.g., opening hours, transportation) and the language is clear. You can add more local tips to make it more helpful for tourists.";
+      } else if (userMsg.includes('translate')) {
+        // 翻译
+        aiReply = "Please tell me the Chinese text you want to translate, and I'll help you translate it into English.";
+      } else {
+        aiReply = "Thank you for your message! I'm Pepper AI, here to assist you with your trip to China. Feel free to ask any questions about travel, food, transportation, or culture.";
+      }
+
+      // 添加AI回复
+      setTimeout(() => {
+        const aiMsgElement = document.createElement('div');
+        aiMsgElement.className = 'ai-message bot';
+        aiMsgElement.textContent = aiReply;
+        msgContainer.appendChild(aiMsgElement);
+        // 滚动到底部
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }, 500);
+
+      input.value = '';
+    }
+
+    // AI检查攻略内容
+    function checkGuideContent() {
+      const content = document.getElementById('guideContent').value;
+      if (!content) {
+        alert('Please enter guide content first!');
+        return;
+      }
+      // 模拟AI检查
+      alert('AI Check Complete:\n1. Content is clear and easy to understand.\n2. Please add opening hours of attractions if applicable.\n3. Check if the transportation information is up-to-date.\n4. You can add local food recommendations to make the guide better.');
+    }
+
+    // 页面加载时提示
+    window.onload = () => {
+      console.log('Pepper Voyage Website Loaded Successfully!');
+    };
+  </script>
+</body>
+</html>
